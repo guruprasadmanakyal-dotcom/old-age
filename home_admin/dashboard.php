@@ -1,0 +1,20 @@
+<?php
+require_once dirname(__DIR__).'/includes/auth.php';
+$user=require_role('home_admin');$home=home_for_user((int)$user['id']);
+if(!$home){http_response_code(403);exit('No home profile is linked to this account.');}
+if($home['status']!=='approved'){http_response_code(403);exit('This home account is awaiting approval.');}
+$hid=(int)$home['id'];$pdo=db();
+$count=function(string $sql)use($pdo,$hid):int{$s=$pdo->prepare($sql);$s->execute([$hid]);return(int)$s->fetchColumn();};
+$totalVolunteers=$count('SELECT COUNT(DISTINCT volunteer_id) FROM visit_requests WHERE home_id=?');
+$totalRequests=$count('SELECT COUNT(*) FROM visit_requests WHERE home_id=?');
+$pending=$count("SELECT COUNT(*) FROM visit_requests WHERE home_id=? AND status='pending'");
+$approved=$count("SELECT COUNT(*) FROM visit_requests WHERE home_id=? AND status='approved'");
+$s=$pdo->prepare("SELECT v.*,u.full_name,u.email,u.phone FROM visit_requests v JOIN users u ON u.id=v.volunteer_id WHERE v.home_id=? ORDER BY v.created_at DESC LIMIT 6");$s->execute([$hid]);$requests=$s->fetchAll();
+$s=$pdo->prepare("SELECT DISTINCT u.id,u.full_name,u.email,u.phone,vol.city,MAX(v.visit_date) AS last_visit FROM visit_requests v JOIN users u ON u.id=v.volunteer_id JOIN volunteers vol ON vol.user_id=u.id WHERE v.home_id=? ORDER BY last_visit DESC LIMIT 5");$s->execute([$hid]);$volunteers=$s->fetchAll();
+$pageTitle='Home dashboard';require dirname(__DIR__).'/includes/header.php';
+?>
+<section class="container dashboard-shell"><div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><div><span class="section-kicker">Home administration</span><h1 class="dashboard-title h2"><?=e($home['name'])?></h1><p class="text-secondary mb-0">Manage volunteer visits and activities for your community.</p></div><a class="btn btn-success mt-3 mt-md-0" href="<?=e(url('home_admin/visit_requests.php'))?>">Review requests</a></div>
+<div class="row g-3 mb-4"><?php foreach([['Volunteers',$totalVolunteers,'fa-people-group'],['Visit requests',$totalRequests,'fa-calendar-days'],['Pending requests',$pending,'fa-hourglass-half'],['Approved visits',$approved,'fa-calendar-check']] as $metric):?><div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon"><i class="fa-solid <?=e($metric[2])?>"></i></span><span><?=e($metric[0])?></span><strong><?=number_format($metric[1])?></strong></div></div><?php endforeach;?></div>
+<div class="row g-4"><div class="col-lg-8"><div class="panel"><div class="d-flex justify-content-between mb-3"><h2 class="h5">Recent visit requests</h2><a href="<?=e(url('home_admin/visit_requests.php'))?>">Manage</a></div><div class="table-responsive"><table class="table"><thead><tr><th>Volunteer</th><th>Date</th><th>Status</th></tr></thead><tbody><?php if(!$requests):?><tr><td colspan="3" class="text-secondary">No visit requests yet.</td></tr><?php endif;?><?php foreach($requests as $r):?><tr><td><?=e($r['full_name'])?><div class="small text-secondary"><?=e($r['email'])?></div></td><td><?=e(date_label($r['visit_date']))?></td><td><?=status_badge($r['status'])?></td></tr><?php endforeach;?></tbody></table></div></div></div>
+<div class="col-lg-4"><div class="panel mb-4"><h2 class="h5">Quick actions</h2><div class="d-grid gap-2"><a class="quick-link" href="<?=e(url('home_admin/manage_activities.php'))?>"><i class="fa-solid fa-calendar-plus"></i>Manage activities</a><a class="quick-link" href="<?=e(url('home_admin/volunteers.php'))?>"><i class="fa-solid fa-users"></i>View volunteers</a><a class="quick-link" href="<?=e(url('home_admin/profile.php'))?>"><i class="fa-solid fa-house"></i>Edit home profile</a></div></div><div class="panel"><h2 class="h5">Recent volunteers</h2><?php if(!$volunteers):?><p class="text-secondary mb-0">Volunteers will appear when visits are requested.</p><?php else:foreach($volunteers as $v):?><div class="border-bottom py-2"><strong><?=e($v['full_name'])?></strong><div class="small text-secondary"><?=e($v['city'])?> · last visit <?=e(date_label($v['last_visit']))?></div></div><?php endforeach;endif;?></div></div></div></section>
+<?php require dirname(__DIR__).'/includes/footer.php';?>

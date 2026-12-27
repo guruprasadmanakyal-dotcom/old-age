@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Profile &amp; Dashboard | CareConnect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">CareConnect Portal</a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/volunteer.html">Volunteer Profile</a>
+      <a href="/home.html">Old Age Home Profile</a>
+      <a class="active" href="/admin.html">Admin Profile &amp; Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.25rem;">
+      <div>
+        <h1 style="margin-bottom:0.25rem;">Administrator Profile &amp; Dashboard</h1>
+        <p style="margin:0; color:var(--muted);">Manage your admin profile, review platform metrics, and monitor visit schedules.</p>
+      </div>
+      <span id="dbStatusBadge" class="badge badge-warn">Checking DB...</span>
+    </div>
+
+    <section class="stats-grid" id="statsGrid">
+      <div class="card stat-card"><span>Volunteers</span><strong id="statVolunteers">-</strong></div>
+      <div class="card stat-card"><span>Old Age Homes</span><strong id="statHomes">-</strong></div>
+      <div class="card stat-card"><span>Pending Homes</span><strong id="statPendingHomes">-</strong></div>
+      <div class="card stat-card"><span>Visit Schedules</span><strong id="statVisits">-</strong></div>
+      <div class="card stat-card"><span>Pending Visits</span><strong id="statPendingVisits">-</strong></div>
+      <div class="card stat-card"><span>Activity Logs</span><strong id="statLogs">-</strong></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Admin Profile</h2>
+        <div id="profileAlert" class="alert" style="display:none;"></div>
+        <form id="adminProfileForm" class="form-grid">
+          <div class="field">
+            <label for="full_name">Full Name</label>
+            <input id="full_name" name="full_name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="email">Email (Read-only)</label>
+            <input id="email" name="email" type="email" disabled>
+          </div>
+          <div class="field">
+            <label for="designation">Designation / Role Title</label>
+            <input id="designation" name="designation" type="text" required>
+          </div>
+          <div class="field">
+            <label for="department">Department</label>
+            <input id="department" name="department" type="text">
+          </div>
+          <div class="field">
+            <label for="assigned_region">Assigned Region / Zone</label>
+            <input id="assigned_region" name="assigned_region" type="text">
+          </div>
+          <div class="field">
+            <label for="access_level">Permission Level</label>
+            <select id="access_level" name="access_level">
+              <option value="super_admin">Super Admin</option>
+              <option value="coordinator">Coordinator</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="phone">Personal Phone</label>
+            <input id="phone" name="phone" type="text">
+          </div>
+          <div class="field">
+            <label for="office_phone">Office Phone</label>
+            <input id="office_phone" name="office_phone" type="text">
+          </div>
+          <div class="field full">
+            <label for="bio">Bio</label>
+            <textarea id="bio" name="bio" rows="3"></textarea>
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn">Save Admin Profile</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Recent Visit Schedules</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Volunteer</th>
+                <th>Home</th>
+                <th>Date</th>
+                <th>Activity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentVisitsBody">
+              <tr><td colspan="5" style="color:var(--muted);">Loading visit schedules...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

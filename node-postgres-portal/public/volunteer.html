@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Profile | CareConnect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">CareConnect Portal</a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a class="active" href="/volunteer.html">Volunteer Profile</a>
+      <a href="/home.html">Old Age Home Profile</a>
+      <a href="/admin.html">Admin Profile &amp; Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Volunteer Profile</h1>
+      <p style="color:var(--muted);">Manage your skills, availability, and background verification status. (API endpoints to be wired in Step 2.)</p>
+      <form class="form-grid" onsubmit="event.preventDefault();">
+        <div class="field"><label>Skills</label><input type="text" placeholder="Companionship, Storytelling, Music"></div>
+        <div class="field"><label>Availability</label><input type="text" placeholder="Weekends (9 AM - 1 PM)"></div>
+        <div class="field"><label>Background Check Status</label><input type="text" value="pending" disabled></div>
+        <div class="field full"><label>Bio</label><textarea rows="3" placeholder="Tell homes about your experience..."></textarea></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

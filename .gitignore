@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+vendor/
+
+# Uploaded user files & runtime logs
+uploads/
+*.log
+npm-debug.log*
+
+# VS Code & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

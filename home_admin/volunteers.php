@@ -1,0 +1,9 @@
+<?php
+require_once dirname(__DIR__).'/includes/auth.php';
+$user=require_role('home_admin');$home=home_for_user((int)$user['id']);
+if(!$home||$home['status']!=='approved'){http_response_code(403);exit('Approved home access is required.');}
+$s=db()->prepare("SELECT u.id,u.full_name,u.email,u.phone,v.age,v.gender,v.city,v.interests,v.availability,COUNT(r.id) AS requests,SUM(r.status='completed') AS completed,MAX(r.visit_date) AS last_visit FROM visit_requests r JOIN users u ON u.id=r.volunteer_id JOIN volunteers v ON v.user_id=u.id WHERE r.home_id=? GROUP BY u.id ORDER BY last_visit DESC");$s->execute([(int)$home['id']]);$volunteers=$s->fetchAll();
+$pageTitle='Volunteers';require dirname(__DIR__).'/includes/header.php';
+?>
+<section class="container dashboard-shell"><div class="mb-4"><span class="section-kicker">Your community</span><h1 class="dashboard-title h2">Volunteers</h1><p class="text-secondary">Volunteers who have requested or completed visits at <?=e($home['name'])?>.</p></div><div class="panel"><div class="table-responsive"><table class="table"><thead><tr><th>Volunteer</th><th>Location & interests</th><th>Visit records</th><th>Availability</th></tr></thead><tbody><?php if(!$volunteers):?><tr><td colspan="4" class="text-center text-secondary">Volunteer profiles appear here when visit requests arrive.</td></tr><?php endif;?><?php foreach($volunteers as $v):?><tr><td><strong><?=e($v['full_name'])?></strong><div class="small"><?=e($v['email'])?></div><div class="small text-secondary"><?=e($v['phone'])?> · age <?= (int)$v['age']?></div></td><td><?=e($v['city'])?><div class="small text-secondary"><?=e($v['interests'])?></div></td><td><?=(int)$v['requests']?> requests<div class="small text-secondary"><?=(int)$v['completed']?> completed · last <?=e(date_label($v['last_visit']))?></div></td><td><?=e($v['availability'])?></td></tr><?php endforeach;?></tbody></table></div></div></section>
+<?php require dirname(__DIR__).'/includes/footer.php';?>
